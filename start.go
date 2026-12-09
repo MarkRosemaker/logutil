@@ -1,3 +1,5 @@
+// Package logutil sets up the default slog logger to write JSON both to a
+// timestamped file under logs/ and to stdout.
 package logutil
 
 import (

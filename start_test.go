@@ -39,7 +39,9 @@ func TestStart(t *testing.T) {
 
 	var msgs []string
 	for line := range bytes.Lines(data) {
-		var rec struct{ Msg string }
+		var rec struct {
+			Msg string `json:"msg"`
+		}
 		if err := json.Unmarshal(line, &rec); err != nil {
 			t.Fatalf("line %q: %v", line, err)
 		}

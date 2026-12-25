@@ -1,6 +1,8 @@
 {
+	"description": "Has a Go program log as JSON to the terminal and to a file of its own for each run, with one call.",
 	"coverage": 83.3,
-	"devtoolVersion": "v0.0.0-20261224221952-8eef931b102f",
+	"devtoolVersion": "v0.0.0-20261225101955-139e50796cf1",
+	"reviewed": "2026-12-25T11:40:30Z",
 	"kind": "library",
 	"tools": {
 		"golangci-lint": "v2.16.0",

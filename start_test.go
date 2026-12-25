@@ -11,6 +11,47 @@ import (
 	"github.com/MarkRosemaker/logutil"
 )
 
+// A program started again within the second, as after a crash, keeps the log of the run before.
+func TestStartAgain(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Cleanup(func() { slog.SetDefault(slog.New(slog.DiscardHandler)) })
+
+	const runs = 3 // at least two of them within the same second
+
+	for range runs {
+		closeLog, err := logutil.Start(t.Context(), slog.LevelInfo)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		slog.Error("crashed")
+
+		if err := closeLog(); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	paths, err := filepath.Glob(filepath.Join("logs", "*.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	kept := 0
+
+	for _, path := range paths {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		kept += bytes.Count(data, []byte(`"msg":"crashed"`))
+	}
+
+	if kept != runs {
+		t.Errorf("the logs of %d runs are kept, want %d", kept, runs)
+	}
+}
+
 func TestStart(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Cleanup(func() { slog.SetDefault(slog.New(slog.DiscardHandler)) })

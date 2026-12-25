@@ -13,7 +13,10 @@ import (
 
 const dir = "logs"
 
-// Start starts logging from level up, both in a file under logs/ named after the current time, and to stdout.
+// Start has the default slog logger write from level up, as JSON, both to stdout and to a file under logs/ in the
+// working directory, named after the current time. What the log package prints goes there too, as records of that level.
+//
+// The function returned closes the file: call it last. What is logged after it goes to stdout alone.
 func Start(ctx context.Context, level slog.Level) (func() error, error) {
 	slog.SetLogLoggerLevel(level)
 
@@ -23,10 +26,10 @@ func Start(ctx context.Context, level slog.Level) (func() error, error) {
 
 	path := filepath.Join(dir, time.Now().Format("20060102_150405")+".log")
 
-	// Create the log file
-	file, err := os.Create(path)
+	// Append, as a program started again within the second finds the file of the run before.
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
 	if err != nil {
-		return nil, fmt.Errorf("creating log file: %w", err)
+		return nil, fmt.Errorf("opening log file: %w", err)
 	}
 
 	// Set the default logger to use a combined handler that writes to both the file and stdout

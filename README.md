@@ -3,6 +3,51 @@
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/MarkRosemaker/logutil.svg)](https://pkg.go.dev/github.com/MarkRosemaker/logutil) ![Code Coverage](https://img.shields.io/badge/coverage-83%25-green) [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
+<h3 align="center">Log to the terminal and to a file for each run, with one call.</h3>
+
+Package logutil sets up Go's `log/slog` for a program that runs on your own
+machine. One call, `logutil.Start`, has everything logged written as JSON both to
+stdout, to watch, and to a file under `logs/` named after the time the program
+started, to read back later. A run that crashed yesterday still has its log.
+
+It depends on nothing but the standard library.
+
+## Usage
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+	"log/slog"
+
+	"github.com/MarkRosemaker/logutil"
+)
+
+func main() {
+	closeLog, err := logutil.Start(context.Background(), slog.LevelInfo)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer closeLog()
+
+	slog.Info("listening", "port", 8080)
+}
+```
+
+This prints the following, and writes it to a file such as
+`logs/20261225_091500.log`:
+
+```json
+{"time":"2026-12-25T09:15:00.102+01:00","level":"INFO","msg":"logging initialized","path":"logs/20261225_091500.log"}
+{"time":"2026-12-25T09:15:00.102+01:00","level":"INFO","msg":"listening","port":8080}
+{"time":"2026-12-25T09:15:00.103+01:00","level":"INFO","msg":"closing log file","path":"logs/20261225_091500.log"}
+```
+
+What is below the level given is left out of both. `logs/` is created in the
+working directory: keep it out of Git. Old files are not deleted.
+
 ## Additional Information
 
 - [**Go Reference**](https://pkg.go.dev/github.com/MarkRosemaker/logutil): API documentation.
